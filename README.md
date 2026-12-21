@@ -1,0 +1,1 @@
+Personnal project : The goal is to build a Eulerian fluid solver in C++ & OpenCL
