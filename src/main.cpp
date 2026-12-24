@@ -1,6 +1,6 @@
-#include <iostream>
+#include "solver/helloworld.h"
 
 int main() {
 
-    std::cout << "Hello World !" << std::endl;
+    helloworld();
 }
