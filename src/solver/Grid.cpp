@@ -1,0 +1,45 @@
+#include <vector>
+#include <iostream>
+#include <cassert>
+#include "Grid.h"
+
+Grid::Grid(int num_col, int num_rows) 
+    : values( num_col * num_rows )
+{
+    nx = num_col;
+    ny = num_rows;
+    // std::cout << values.size();
+}
+
+int Grid::getWidth() const {
+
+    return this->nx;
+}
+
+int Grid::getHeight() const {
+    
+    return this->ny;
+}
+
+const std::vector<float>& Grid::getValues() const {
+    return this->values;
+}
+
+
+float Grid::getCell(int col, int row) const {
+
+    assert ((col < this->nx && col >= 0) && (row < this->ny && row >= 0));
+    
+    int index = col + row * this->nx;
+    float returnValue = this->values[index];
+
+    return returnValue;
+}
+
+void Grid::setCell(int col, int row, float newValue) {
+
+    assert ((col < this->nx && col >= 0) && (row < this->ny && row >= 0));
+    
+    int index = col + row * this->nx;
+    this->values[index] = newValue;
+}

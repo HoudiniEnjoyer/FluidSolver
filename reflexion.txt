@@ -1,0 +1,13 @@
+Classe grid : 
+
+Qu'est-ce que c'est fondamentalement ?
+    Un 'datatype' de nx * ny éléments
+    La longueur de l'array std::vector doit toujours valoir nx*ny
+De quoi on a besoin ?
+    Pouvoir accèder à une "addresse" -> [row][column]
+    Pouvoir get et set les valeurs de chaque index
+    Get = Const
+    Set = pas Const
+    Récupérer les voisins d'une case de la grille ?
+    Peut-être une classe Case inherit de Grid ?
+
