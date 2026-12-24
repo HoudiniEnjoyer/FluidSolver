@@ -6,7 +6,14 @@ set(CMAKE_CXX_STANDARD 17)
 
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+find_package(raylib REQUIRED)
+
 add_executable(RunFluidSolver)
+
+target_link_libraries(RunFluidSolver
+    PRIVATE
+    raylib
+)
 
 target_include_directories(RunFluidSolver
     PRIVATE 
@@ -17,4 +24,5 @@ target_sources(RunFluidSolver
     PRIVATE
     src/main.cpp
     src/solver/helloworld.cpp
+    src/display/Window.cpp
 )
