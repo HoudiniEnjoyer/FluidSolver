@@ -1,10 +1,9 @@
-#include <raylib.h>
-#include <vector>
 #include <algorithm>
 #include "Renderer.h"
-#include "solver/Grid.h"
 
-const std::vector<Color> Renderer::ConvertGridRGB(const Grid& grid) const {
+// ! Private
+
+std::vector<Color> Renderer::ConvertGridRGB(const Grid& grid) const {
 
     int nColumns = grid.getWidth();
     int nRows = grid.getHeight();
@@ -24,23 +23,18 @@ const std::vector<Color> Renderer::ConvertGridRGB(const Grid& grid) const {
     return colors;
 }
 
+// * Public
 
-Renderer::Renderer()
-    : width(10), height(10)
-{
-    // Init renderer
-    Image img = GenImageColor(this->width, this->height, BLACK);
-    Texture2D tex = LoadTextureFromImage(img);
-    UnloadImage(img);
-    // Updates the tex attribute of the class
-    this->tex = tex;
-}
+// Constructors
 
-Renderer::Renderer(int width, int height)
-    : width(width), height(height)
-{
+Renderer::Renderer(const Grid& grid) {
+    // Set height & width
+    int gridX = grid.getWidth();
+    int gridY = grid.getHeight();
+    this->gridWidth = gridX;
+    this->gridHeight = gridY;
     // Init renderer
-    Image img = GenImageColor(this->height, this->width, BLACK);
+    Image img = GenImageColor(this->gridWidth, this->gridHeight, BLACK);
     Texture2D tex = LoadTextureFromImage(img);
     UnloadImage(img);
     // Updates the tex attribute of the class
@@ -52,10 +46,20 @@ Renderer::~Renderer() {
     UnloadTexture(this->tex);
 }
 
-void Renderer::RenderFrame(int gridX, int gridY, const Grid& grid) {
+// Get/Set
+
+// Methods
+
+void Renderer::RenderFrame(const Grid& grid, const Window &window) {
+
+    int windowX = window.getWidth();
+    int windowY = window.getHeight();
+    int gridX = grid.getWidth();
+    int gridY = grid.getHeight();
+
     std::vector<Color> texData = ConvertGridRGB(grid);
     UpdateTexture(tex, texData.data());
     BeginDrawing();
-    DrawTexturePro(tex, {0, 0, gridX, gridY}, {0, 0, this->width, this->height}, {0,0}, 0, WHITE);
+    DrawTexturePro(tex, {0, 0, gridX, gridY}, {0, 0, windowX, windowY}, {0,0}, 0, WHITE);
     EndDrawing();
 }

@@ -17,6 +17,9 @@ class Window {
 
         ~Window();
         
+        int getWidth() const;
+
+        int getHeight() const;
         // Overload of '=' operator (operator=() function)
         Window& operator=(const Window &object) = delete;
 

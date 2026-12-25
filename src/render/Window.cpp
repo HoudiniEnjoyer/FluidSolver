@@ -14,8 +14,16 @@ Window::Window(int width, int height, const std::string &name,
         SetTargetFPS(fps);
     }
 
-Window::~Window(){
+Window::~Window() {
     CloseWindow();
+}
+
+int Window::getWidth() const {
+    return this->width;
+}
+
+int Window::getHeight() const {
+    return this->height;
 }
 
 bool Window::shouldClose() const {

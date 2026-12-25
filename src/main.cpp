@@ -11,20 +11,23 @@ void GridGradient(Grid& grid);
 
 int main() {
 
-    int resolutionX = 1040;
-    int resolutionY = 720;
+    int winResX = 1040;
+    int winResY = 720;
+    
+    int gridResX = 5000;
+    int gridResY = 5000;
 
-    Window preview(resolutionX, resolutionY, "Preview", 24);
+    Window preview(winResX, winResY, "Preview", 24);
 
-    Grid gradient(resolutionX, resolutionY);
+    Grid gradient(gridResX, gridResY);
+
     GridGradient(gradient);
-    // std::vector<Color> displayGradient = ConvertGridRGB(gradient);
 
-    Renderer render(1000, 1000);
+    Renderer render(gradient);
 
     while(!preview.shouldClose()) {
 
-        render.RenderFrame(resolutionX, resolutionY, gradient);
+        render.RenderFrame(gradient, preview);
     };
     
     return 0;

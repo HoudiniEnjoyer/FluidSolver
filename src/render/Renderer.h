@@ -2,23 +2,22 @@
 #include <raylib.h>
 #include <vector>
 #include "solver/Grid.h"
+#include "render/Window.h"
 
 class Renderer {
     private:
-        int width;
-        int height;
+        int gridWidth;
+        int gridHeight;
         Texture2D tex;
 
-        const std::vector<Color> ConvertGridRGB(const Grid& grid) const;
+        std::vector<Color> ConvertGridRGB(const Grid& grid) const;
 
     public:
-        Renderer();
-
-        Renderer(int width, int height);
+        Renderer(const Grid& grid);
 
         ~Renderer();
 
-        void RenderFrame(int gridX, int gridY, const Grid& grid);
+        void RenderFrame(const Grid& grid, const Window& window);
 
         Renderer& operator=(const Renderer &object) = delete;
 };
