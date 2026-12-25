@@ -25,7 +25,6 @@ const std::vector<float>& Grid::getValues() const {
     return this->values;
 }
 
-
 float Grid::getCell(int col, int row) const {
 
     assert ((col < this->nx && col >= 0) && (row < this->ny && row >= 0));
