@@ -11,11 +11,11 @@ void GridGradient(Grid& grid);
 
 int main() {
 
-    int winResX = 1040;
-    int winResY = 720;
+    int winResX = 1920;
+    int winResY = 1080;
     
-    int gridResX = 5000;
-    int gridResY = 5000;
+    int gridResX = 128;
+    int gridResY = 128;
 
     Window preview(winResX, winResY, "Preview", 24);
 
@@ -46,24 +46,3 @@ void GridGradient(Grid& grid) {
         }
     }
 }
-
-// std::vector<Color> ConvertGridRGB(Grid& grid) {
-
-//     int nColumns = grid.getWidth();
-//     int nRows = grid.getHeight();
-//     std::vector<Color> colors;
-//     Color color;
-
-//     for(int row = 0; row < nRows; row++) {
-//         for(int col = 0; col < nColumns; col++) {
-//             // Convert a float 0-1 value into a 0-255 r g b a value | float -> Color
-//             float gridValue = std::clamp(grid.getCell(col, row), 0.0f, 1.0f);
-//             unsigned char rgbValue = static_cast<unsigned char>(gridValue * 255);
-//             color = {rgbValue, rgbValue, rgbValue, 255};
-//             colors.push_back(color);
-            
-//         }
-//     }
-
-//     return colors;
-// }

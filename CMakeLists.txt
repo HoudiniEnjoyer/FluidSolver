@@ -23,7 +23,6 @@ target_include_directories(RunFluidSolver
 target_sources(RunFluidSolver
     PRIVATE
     src/main.cpp
-    src/solver/helloworld.cpp
     src/render/Window.cpp
     src/solver/Grid.cpp
     src/render/Renderer.cpp

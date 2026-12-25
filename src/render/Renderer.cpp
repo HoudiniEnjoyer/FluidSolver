@@ -7,6 +7,7 @@ std::vector<Color> Renderer::ConvertGridRGB(const Grid& grid) const {
 
     int nColumns = grid.getWidth();
     int nRows = grid.getHeight();
+    std::array<Color, 4> colorsArray = {BLACK, ORANGE, YELLOW, WHITE};
     std::vector<Color> colors;
     Color color;
 
@@ -14,8 +15,7 @@ std::vector<Color> Renderer::ConvertGridRGB(const Grid& grid) const {
         for(int col = 0; col < nColumns; col++) {
             // Convert a float 0-1 value into a 0-255 r g b a value | float -> Color
             float gridValue = std::clamp(grid.getCell(col, row), 0.0f, 1.0f);
-            unsigned char rgbValue = static_cast<unsigned char>(gridValue * 255);
-            color = {rgbValue, rgbValue, rgbValue, 255};
+            color = ColorMap(gridValue, colorsArray);
             colors.push_back(color);
             
         }
@@ -62,4 +62,29 @@ void Renderer::RenderFrame(const Grid& grid, const Window &window) {
     BeginDrawing();
     DrawTexturePro(tex, {0, 0, gridX, gridY}, {0, 0, windowX, windowY}, {0,0}, 0, WHITE);
     EndDrawing();
+}
+
+Color ColorMap(float value, const std::array<Color, 4>& colorsToMap) {
+
+    Color rgbColor;
+    float r, g, b;
+    float position = value * (colorsToMap.size() - 1);
+    int i = position;
+    i = std::clamp(i, 0, 2);
+    float t = position - i;
+
+    // Lerp
+    r = colorsToMap[i].r + (colorsToMap[i+1].r - colorsToMap[i].r) * t;
+    g = colorsToMap[i].g + (colorsToMap[i+1].g - colorsToMap[i].g) * t;
+    b = colorsToMap[i].b + (colorsToMap[i+1].b - colorsToMap[i].b) * t;
+
+    
+    rgbColor = {
+        static_cast<unsigned char>(r),
+        static_cast<unsigned char>(g),
+        static_cast<unsigned char>(b),
+        255
+    };
+
+    return rgbColor;
 }

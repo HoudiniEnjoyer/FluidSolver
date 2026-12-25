@@ -1,6 +1,7 @@
 #pragma once
 #include <raylib.h>
 #include <vector>
+#include <array>
 #include "solver/Grid.h"
 #include "render/Window.h"
 
@@ -15,9 +16,13 @@ class Renderer {
     public:
         Renderer(const Grid& grid);
 
+        Renderer(const Renderer &object) = delete;
+
         ~Renderer();
 
         void RenderFrame(const Grid& grid, const Window& window);
 
         Renderer& operator=(const Renderer &object) = delete;
 };
+
+Color ColorMap(float value, const std::array<Color, 4>& colorsToMap);
