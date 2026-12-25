@@ -24,6 +24,7 @@ target_sources(RunFluidSolver
     PRIVATE
     src/main.cpp
     src/solver/helloworld.cpp
-    src/display/Window.cpp
+    src/render/Window.cpp
     src/solver/Grid.cpp
+    src/render/Renderer.cpp
 )
