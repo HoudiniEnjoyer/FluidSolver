@@ -10,10 +10,11 @@ std::vector<Color> ConvertGridRGB(Grid& grid);
 
 int main() {
 
-    int resolution = 800; 
-    Window preview(resolution, resolution, "Preview", 24);
+    int resolutionX = 1040;
+    int resolutionY = 720;
+    Window preview(resolutionX, resolutionY, "Preview", 24);
 
-    Grid gradient(resolution, resolution);
+    Grid gradient(resolutionX, resolutionY);
     GridGradient(gradient);
     std::vector<Color> displayGradient = ConvertGridRGB(gradient);
     // float col1 = gradient.getCell(0, 0);
@@ -24,7 +25,7 @@ int main() {
     // std::cout << col2 << " ";
     // std::cout << col3 << " ";
     // std::cout << col4 << " ";
-    Image img = GenImageColor(resolution, resolution, BLACK);
+    Image img = GenImageColor(resolutionX, resolutionY, BLACK);
     Texture2D tex = LoadTextureFromImage(img);
     UnloadImage(img);
 
@@ -32,7 +33,7 @@ int main() {
 
         UpdateTexture(tex, displayGradient.data());
         BeginDrawing();
-        DrawTexturePro(tex, {0, 0, resolution, resolution}, {0, 0, resolution, resolution}, {0,0}, 0, WHITE);
+        DrawTexturePro(tex, {0, 0, resolutionX, resolutionY}, {0, 0, resolutionX, resolutionY}, {0,0}, 0, WHITE);
         // ClearBackground(BLACK);
         EndDrawing();
 

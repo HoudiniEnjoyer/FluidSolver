@@ -3,12 +3,15 @@
 #include <cassert>
 #include "Grid.h"
 
-Grid::Grid(int num_col, int num_rows) 
-    : values( num_col * num_rows )
+// Default constructor
+Grid::Grid() 
+    : nx(10), ny(10), values( nx * ny )
 {
-    nx = num_col;
-    ny = num_rows;
-    // std::cout << values.size();
+}
+
+Grid::Grid(int num_col, int num_rows) 
+    : nx(num_col), ny(num_rows), values( nx * ny )
+{
 }
 
 int Grid::getWidth() const {

@@ -9,6 +9,9 @@ class Grid {
     
     public:
 
+    // Default constructor
+    Grid();
+
     Grid(int num_col, int num_rows);
 
     int getWidth() const;
