@@ -8,6 +8,8 @@
 
 void GridGradient(Grid& grid);
 
+void GridBrush(Grid& grid, Window& window);
+
 // std::vector<Color> ConvertGridRGB(Grid& grid);
 
 int main() {
@@ -15,10 +17,10 @@ int main() {
     int winResX = 1920;
     int winResY = 1080;
     
-    int gridResX = 1920;
-    int gridResY = 1080;
+    int gridResX = 256;
+    int gridResY = 144;
 
-    Window preview(winResX, winResY, "Preview", 24);
+    Window preview(winResX, winResY, "Preview", 120);
 
     Grid gradient(gridResX, gridResY);
 
@@ -31,28 +33,9 @@ int main() {
         render.RenderFrame(gradient, preview);
 
         if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
-            // Brush
-            Vector2 mousePos = GetMousePosition();
-            int radius = 10;
-            Cell gridMousePos = { mousePos.x * gridResX / winResX, 
-                                  mousePos.y * gridResY / winResY} ;
-            gradient.setCell(gridMousePos.x, gridMousePos.y, 1.0f);
-            // Radius
-            for(int dy = -radius; dy <= radius; dy++) {
-                for(int dx = -radius; dx <= radius; dx++) {
-                    if((dx*dx) + (dy*dy) <= (radius*radius)) {
-                        Cell brushRadius = {gridMousePos.x + dx, gridMousePos.y + dy};
-                        if((brushRadius.x < gradient.getWidth() && brushRadius.x >= 0) && (brushRadius.y < gradient.getHeight() && brushRadius.y >= 0)) {
-                            gradient.setCell(brushRadius.x, brushRadius.y, 1.0f);                    
-                        }
-                    }
-                }
-            }
-            render.RenderFrame(gradient, preview);
-        }
-        // render.RenderFrame(gradient, preview);
+            GridBrush(gradient, preview);
+        }   
     };
-    
     return 0;
 }
 
@@ -66,6 +49,32 @@ void GridGradient(Grid& grid) {
         value = i/(width-1);
         for(int j = 0; j < height; j++) {
             grid.setCell(i, j, value);
+        }
+    }
+}
+
+void GridBrush(Grid& grid, Window& window) {
+    int gridResX = grid.getWidth();
+    int gridResY = grid.getHeight();
+    int winResX = window.getWidth();
+    int winResY = window.getHeight();
+    int radius = 10;
+    // Brush
+    Vector2 mousePos = GetMousePosition();
+    Cell gridMousePos = { mousePos.x * gridResX / winResX, 
+                            mousePos.y * gridResY / winResY} ;
+    grid.setCell(gridMousePos.x, gridMousePos.y, 1.0f);
+    // Radius
+    for(int dy = -radius; dy <= radius; dy++) {
+        for(int dx = -radius; dx <= radius; dx++) {
+            //Rounding the brush with Pythagore
+            if((dx*dx) + (dy*dy) <= (radius*radius)) {
+
+                Cell brushRadius = {gridMousePos.x + dx, gridMousePos.y + dy};
+                if((brushRadius.x < gridResX && brushRadius.x >= 0) && (brushRadius.y < gridResY && brushRadius.y >= 0)) {
+                    grid.setCell(brushRadius.x, brushRadius.y, 1.0f);                    
+                }
+            }
         }
     }
 }

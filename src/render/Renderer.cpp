@@ -61,6 +61,7 @@ void Renderer::RenderFrame(const Grid& grid, const Window &window) {
     UpdateTexture(tex, texData.data());
     BeginDrawing();
     DrawTexturePro(tex, {0, 0, gridX, gridY}, {0, 0, windowX, windowY}, {0,0}, 0, WHITE);
+    DrawFPS(10, 10);
     EndDrawing();
 }
 
