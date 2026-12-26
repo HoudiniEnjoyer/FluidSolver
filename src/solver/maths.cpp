@@ -1,3 +1,4 @@
+#include <cmath>
 #include "maths.h"
 
 float Laplacian(const Cell& cell, const Grid& grid) {
@@ -10,10 +11,11 @@ float Laplacian(const Cell& cell, const Grid& grid) {
     // Consecutively add neighbours to result
     for(int i = -r; i <= r; i++) {
         for(int j = -r; j <= r; j++) {
-            if(!(i == cell.x && j == cell.y)) {
+            if(std::abs(i+j) == r) {
                 float neighbourValue = grid.getCell(cell.x + i, cell.y + j);
                 result += neighbourValue;
-            }  
+                
+            }
         }
     }
 
@@ -31,11 +33,14 @@ Grid TemperatureCompute(const Grid& grid, float timestep, float diffusivity) {
     for(int i = 0; i < current.getWidth(); i++) {
         for(int j = 0; j < current.getHeight(); j++) {
             Cell currCell = {i, j};
-            float diffusion = Laplacian(currCell, current);
-            float temp = current.getCell(i, j);
-            // Equation (insert name)
-            float nextTemp = temp + timestep * diffusivity * diffusion;
-            next.setCell(i, j, nextTemp);
+            
+            if((currCell.x > 0 && currCell.x < current.getWidth() - 1) && (currCell.y > 0 && currCell.y < current.getHeight() - 1)) {
+                float diffusion = Laplacian(currCell, current);
+                float temp = current.getCell(i, j);
+                // Equation (insert name)
+                float nextTemp = temp + timestep * diffusivity * diffusion;
+                next.setCell(i, j, nextTemp);
+            }
         }
     }
 

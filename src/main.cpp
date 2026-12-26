@@ -22,7 +22,7 @@ int main() {
 
     int fps = 24;
     float dt = 1.0f/fps;
-    float diffusivity = 1.0f;
+    float diffusivity = 6.0f;
     float cellSize = 1.0f;
 
 
@@ -40,9 +40,10 @@ int main() {
 
         if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
             GridBrush(temperature, preview);
-            Grid nextTemp = TemperatureCompute(temperature, dt, diffusivity);
-            std::swap(temperature, nextTemp);
-        }   
+        }
+
+        Grid nextTemp = TemperatureCompute(temperature, dt, diffusivity);
+        std::swap(temperature, nextTemp);
     };
     return 0;
 }
@@ -61,12 +62,26 @@ void GridGradient(Grid& grid) {
     }
 }
 
+void GridNoise(Grid& grid) {
+
+    int width = grid.getWidth();
+    int height = grid.getHeight();
+
+    for(float i = 0; i < width; i++) {
+        for(int j = 0; j < height; j++) {
+            float value = static_cast <float> (rand()) / static_cast <float> (rand());
+            grid.setCell(i, j, value);
+        }
+    }
+}
+
 void GridBrush(Grid& grid, Window& window) {
+    // Sets the clicked cell on screen at 1.0f, with a radius
     int gridResX = grid.getWidth();
     int gridResY = grid.getHeight();
     int winResX = window.getWidth();
     int winResY = window.getHeight();
-    int radius = 10;
+    int radius = 2;
     // Brush
     Vector2 mousePos = GetMousePosition();
     Cell gridMousePos = { mousePos.x * gridResX / winResX, 

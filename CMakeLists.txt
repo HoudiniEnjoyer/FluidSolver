@@ -25,5 +25,6 @@ target_sources(RunFluidSolver
     src/main.cpp
     src/render/Window.cpp
     src/solver/Grid.cpp
+    src/solver/maths.cpp
     src/render/Renderer.cpp
 )
