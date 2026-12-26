@@ -10,6 +10,8 @@
 
 void GridGradient(Grid& grid);
 
+void GridRandom(Grid& grid);
+
 void GridBrush(Grid& grid, Window& window);
 
 int main() {
@@ -30,7 +32,7 @@ int main() {
 
     Grid temperature(gridResX, gridResY);
 
-    // GridGradient(gradient);
+    GridRandom(temperature);
 
     Renderer render(temperature);
 
@@ -38,9 +40,9 @@ int main() {
 
         render.RenderFrame(temperature, preview);
 
-        if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
-            GridBrush(temperature, preview);
-        }
+        // if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+        //     GridBrush(temperature, preview);
+        // }
 
         Grid nextTemp = TemperatureCompute(temperature, dt, diffusivity);
         std::swap(temperature, nextTemp);
@@ -62,14 +64,14 @@ void GridGradient(Grid& grid) {
     }
 }
 
-void GridNoise(Grid& grid) {
+void GridRandom(Grid& grid) {
 
     int width = grid.getWidth();
     int height = grid.getHeight();
 
     for(float i = 0; i < width; i++) {
         for(int j = 0; j < height; j++) {
-            float value = static_cast <float> (rand()) / static_cast <float> (rand());
+            float value = static_cast<float>(GetRandomValue(0, 1)) / 1.0f;
             grid.setCell(i, j, value);
         }
     }
