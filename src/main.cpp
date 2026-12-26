@@ -19,20 +19,19 @@ int main() {
     int winResX = 1920;
     int winResY = 1080;
     
-    int gridResX = 256;
-    int gridResY = 144;
+    int upres = 1;
+    int gridResX = 256 * upres;
+    int gridResY = 144 * upres;
 
     int fps = 24;
     float dt = 1.0f/fps;
-    float diffusivity = 6.0f;
-    float cellSize = 1.0f;
-
+    float diffusivity = 3.0f;
 
     Window preview(winResX, winResY, "Preview", fps);
 
     Grid temperature(gridResX, gridResY);
 
-    GridRandom(temperature);
+    GridRandom(temperature);    
 
     Renderer render(temperature);
 
