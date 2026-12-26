@@ -1,16 +1,16 @@
 #include <raylib.h>
 #include <iostream>
 #include <algorithm>
+#include <utility>
 #include "render/Window.h"
 #include "solver/Grid.h"
+#include "solver/maths.h"
 #include "render/Renderer.h"
 #include "structs.h"
 
 void GridGradient(Grid& grid);
 
 void GridBrush(Grid& grid, Window& window);
-
-// std::vector<Color> ConvertGridRGB(Grid& grid);
 
 int main() {
 
@@ -20,20 +20,28 @@ int main() {
     int gridResX = 256;
     int gridResY = 144;
 
-    Window preview(winResX, winResY, "Preview", 120);
+    int fps = 24;
+    float dt = 1.0f/fps;
+    float diffusivity = 1.0f;
+    float cellSize = 1.0f;
 
-    Grid gradient(gridResX, gridResY);
+
+    Window preview(winResX, winResY, "Preview", fps);
+
+    Grid temperature(gridResX, gridResY);
 
     // GridGradient(gradient);
 
-    Renderer render(gradient);
+    Renderer render(temperature);
 
     while(!preview.shouldClose()) {
 
-        render.RenderFrame(gradient, preview);
+        render.RenderFrame(temperature, preview);
 
         if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
-            GridBrush(gradient, preview);
+            GridBrush(temperature, preview);
+            Grid nextTemp = TemperatureCompute(temperature, dt, diffusivity);
+            std::swap(temperature, nextTemp);
         }   
     };
     return 0;
