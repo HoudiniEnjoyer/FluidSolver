@@ -1,6 +1,7 @@
 #include <cmath>
 #include <algorithm>
 #include "maths.h"
+#include <iostream>
 
 float Laplacian(const Cell& cell, const Grid& grid) {
     // Returns the Laplacian of the value of the current Cell of a Grid
