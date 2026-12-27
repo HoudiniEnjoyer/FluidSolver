@@ -29,4 +29,5 @@ target_sources(RunFluidSolver
     src/core/inputs.cpp
     src/render/Window.cpp
     src/render/Renderer.cpp
+    src/core/structs.cpp
 )

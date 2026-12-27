@@ -19,26 +19,30 @@ int main() {
 
     int fps = 24;
     float dt = 1.0f/fps;
-    float diffusivity = 3.0f;
+    float diffusivity = 1.0f;
+    Vector2f vel = {10.0f , 2.0f};
 
     Window preview(winResX, winResY, "Preview", fps);
 
-    Grid temperature(gridResX, gridResY);
+    Grid density(gridResX, gridResY);
 
-    GridRandom(temperature);    
+    // GridRandom(density);    
 
-    Renderer render(temperature);
+    Renderer render(density);
 
     while(!preview.shouldClose()) {
 
-        render.RenderFrame(temperature, preview);
+        render.RenderFrame(density, preview);
 
-        // if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
-        //     GridBrush(temperature, preview);
-        // }
+        if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+            GridBrush(density, preview);
+        }
 
-        Grid nextTemp = TemperatureCompute(temperature, dt, diffusivity);
-        std::swap(temperature, nextTemp);
+        Grid temperature = TemperatureCompute(density, dt, diffusivity);
+        std::swap(density, temperature);
+        Grid advection = Advect(density, dt, vel);
+        std::swap(density, advection);
     };
+
     return 0;
 }

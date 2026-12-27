@@ -2,6 +2,7 @@
 #include <algorithm>
 #include "solver/SolverCPU.h"
 #include "core/structs.h"
+#include "core/maths.h"
 
 float Laplacian(const Cell& cell, const Grid& grid) {
     // Returns the Laplacian of the value of the current Cell of a Grid
@@ -48,4 +49,20 @@ Grid TemperatureCompute(const Grid& grid, float timestep, float diffusivity) {
     }
 
     return next;
+}
+
+Grid Advect(const Grid& grid, float timestep, const Vector2f& vel) {
+    // Displace the volume field into a new pos
+    Vector2i gridRes = { grid.getWidth() , grid.getHeight() };
+    Grid newGrid(gridRes.x, gridRes.y);
+
+    for(int i = 0; i < gridRes.x; i++) {
+        for(int j = 0; j < gridRes.y; j++) {
+            Vector2f pos = { i , j };
+            Vector2f startpos = pos - vel * timestep;
+            newGrid.setCell(pos.x, pos.y, BiLerp(grid, startpos));
+        }
+    }
+
+    return newGrid;
 }
