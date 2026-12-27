@@ -2,7 +2,7 @@
 #include <raylib.h>
 #include <vector>
 #include <array>
-#include "solver/Grid.h"
+#include "core/Grid.h"
 #include "render/Window.h"
 
 class Renderer {

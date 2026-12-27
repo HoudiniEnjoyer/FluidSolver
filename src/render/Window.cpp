@@ -1,6 +1,5 @@
 #include <raylib.h>
-#include <string>
-#include "Window.h"
+#include "render/Window.h"
 
 Window::Window(int width, int height, const std::string &name,
         int fps) {

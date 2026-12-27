@@ -1,4 +1,5 @@
 #include <algorithm>
+#include "core/maths.h"
 #include "Renderer.h"
 
 // ! Private
@@ -75,10 +76,9 @@ Color ColorMap(float value, const std::array<Color, 4>& colorsToMap) {
     float t = position - i;
 
     // Lerp
-    r = colorsToMap[i].r + (colorsToMap[i+1].r - colorsToMap[i].r) * t;
-    g = colorsToMap[i].g + (colorsToMap[i+1].g - colorsToMap[i].g) * t;
-    b = colorsToMap[i].b + (colorsToMap[i+1].b - colorsToMap[i].b) * t;
-
+    r = Lerp(colorsToMap[i].r, colorsToMap[i+1].r, t);
+    g = Lerp(colorsToMap[i].g, colorsToMap[i+1].g, t);
+    b = Lerp(colorsToMap[i].b, colorsToMap[i+1].b, t);
     
     rgbColor = {
         static_cast<unsigned char>(r),

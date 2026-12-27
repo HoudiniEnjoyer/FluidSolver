@@ -1,7 +1,6 @@
 #include <vector>
-#include <iostream>
 #include <cassert>
-#include "Grid.h"
+#include "core/Grid.h"
 
 // Default constructor
 Grid::Grid() 
