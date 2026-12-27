@@ -4,7 +4,7 @@
 #include "core/structs.h"
 #include "core/maths.h"
 
-float Laplacian(const Cell& cell, const Grid& grid) {
+float Laplacian(const Vector2i& cell, const Grid& grid) {
     // Returns the Laplacian of the value of the current Cell of a Grid
     float result = 0.0f;
     int r = 1;
@@ -39,7 +39,7 @@ Grid TemperatureCompute(const Grid& grid, float timestep, float diffusivity) {
 
     for(int i = 0; i < gridRes.x; i++) {
         for(int j = 0; j < gridRes.y; j++) {
-            Cell currCell = {i, j}; 
+            Vector2i currCell = {i, j}; 
             float diffusion = Laplacian(currCell, current);
             float temp = current.getCell(i, j);
             // Equation (insert name)
@@ -51,18 +51,46 @@ Grid TemperatureCompute(const Grid& grid, float timestep, float diffusivity) {
     return next;
 }
 
-Grid Advect(const Grid& grid, float timestep, const Vector2f& vel) {
+Grid Advect(const Grid& grid, float timestep, const VectorField& velField) {
     // Displace the volume field into a new pos
     Vector2i gridRes = { grid.getWidth() , grid.getHeight() };
     Grid newGrid(gridRes.x, gridRes.y);
 
     for(int i = 0; i < gridRes.x; i++) {
         for(int j = 0; j < gridRes.y; j++) {
-            Vector2f pos = { i , j };
+            Vector2i iPos = { i , j };
+            Vector2f pos = static_cast <Vector2f> (iPos);
+            Vector2f vel = { velField.u.getCell(i, j) , velField.v.getCell(i, j) };
             Vector2f startpos = pos - vel * timestep;
-            newGrid.setCell(pos.x, pos.y, BiLerp(grid, startpos));
+            if((startpos.x >= 0 && startpos.x < gridRes.x) && (startpos.y >= 0 && startpos.y < gridRes.y)) {
+                newGrid.setCell(pos.x, pos.y, BiLerp(grid, startpos));
+            }
         }
     }
 
     return newGrid;
 }
+
+const VectorField VortexVelField(const Grid& grid, float speed_factor) {
+    Grid u = grid;
+    Grid v = grid;
+    Vector2i gridRes = {grid.getWidth() , grid.getHeight()};
+    Vector2i center = { gridRes.x/2 , gridRes.y/2 };
+    
+    for(int i = 0; i < gridRes.x; i++) {
+        for(int j = 0; j < gridRes.y; j++) {
+            Vector2i pos = { i , j };
+            Vector2i r = pos - center;
+            Vector2i iTarget = { -r.y , r.x }; // Rotating of 90 degrees
+            Vector2f target = static_cast <Vector2f> (iTarget);
+            target = target * speed_factor * ( r.length() * 0.05 );
+            u.setCell(i, j, target.x);
+            v.setCell(i, j, target.y);
+            }
+        }
+        
+    VectorField velField = { u , v };
+    return velField;
+}
+
+// Multiply by k in radians /s

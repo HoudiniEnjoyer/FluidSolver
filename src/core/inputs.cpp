@@ -39,7 +39,7 @@ void GridBrush(Grid& grid, Window& window) {
     int radius = 2;
     // Brush
     Vector2 mousePos = GetMousePosition();
-    Cell gridMousePos = { mousePos.x * gridResX / winResX, 
+    Vector2i gridMousePos = { mousePos.x * gridResX / winResX, 
                             mousePos.y * gridResY / winResY} ;
     grid.setCell(gridMousePos.x, gridMousePos.y, 1.0f);
     // Radius
@@ -48,7 +48,7 @@ void GridBrush(Grid& grid, Window& window) {
             //Rounding the brush with Pythagore
             if((dx*dx) + (dy*dy) <= (radius*radius)) {
 
-                Cell brushRadius = {gridMousePos.x + dx, gridMousePos.y + dy};
+                Vector2i brushRadius = {gridMousePos.x + dx, gridMousePos.y + dy};
                 if((brushRadius.x < gridResX && brushRadius.x >= 0) && (brushRadius.y < gridResY && brushRadius.y >= 0)) {
                     grid.setCell(brushRadius.x, brushRadius.y, 1.0f);                    
                 }

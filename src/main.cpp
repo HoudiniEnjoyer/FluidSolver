@@ -3,6 +3,7 @@
 #include <utility>
 #include "core/Grid.h"
 #include "core/inputs.h"
+#include "core/structs.h"
 #include "render/Window.h"
 #include "render/Renderer.h"
 #include "solver/SolverCPU.h"
@@ -20,13 +21,14 @@ int main() {
     int fps = 24;
     float dt = 1.0f/fps;
     float diffusivity = 1.0f;
-    Vector2f vel = {10.0f , 2.0f};
+    float speed_factor = 0.1f;
 
     Window preview(winResX, winResY, "Preview", fps);
 
     Grid density(gridResX, gridResY);
 
     // GridRandom(density);    
+    VectorField vel = VortexVelField(density, speed_factor);
 
     Renderer render(density);
 

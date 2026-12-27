@@ -1,18 +1,14 @@
 #pragma once
 
-
-struct Cell { 
-    int x; 
-    int y; 
-
-};
+#include "core/Grid.h"
 
 struct Vector2f;
-
 
 struct Vector2i { 
     int x; 
     int y;
+
+    float length();
 
     explicit operator Vector2f() const;
     
@@ -22,6 +18,8 @@ struct Vector2i {
 struct Vector2f { 
     float x; 
     float y; 
+
+    float length();
     
     explicit operator Vector2i() const;
 
@@ -39,6 +37,13 @@ struct Vector3f {
     float x; 
     float y;
     float z;
+
+};
+
+struct VectorField {
+    // Vector Field of 2 Grids u & v
+    Grid u;
+    Grid v;
 
 };
 

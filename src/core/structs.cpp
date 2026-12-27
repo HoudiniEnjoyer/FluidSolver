@@ -1,6 +1,14 @@
 #include "core/structs.h"
 #include <algorithm>
 
+float Vector2f::length() {
+    return abs(x) + abs(y);
+}
+
+float Vector2i::length() {
+    return abs(x) + abs(y);
+}
+
 Vector2f::operator Vector2i() const {
     return { static_cast <int> (x) , static_cast <int> (y) };
 }
