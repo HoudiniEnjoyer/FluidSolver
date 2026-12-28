@@ -28,7 +28,7 @@ int main() {
     Grid density(gridResX, gridResY);
 
     // GridRandom(density);    
-    VectorField vel = VortexVelField(density, speed_factor);
+    VectorField2 vel = VortexVelField(density, speed_factor);
 
     Renderer render(density);
 

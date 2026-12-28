@@ -40,7 +40,7 @@ struct Vector3f {
 
 };
 
-struct VectorField {
+struct VectorField2 {
     // Vector Field of 2 Grids u & v
     Grid u;
     Grid v;
