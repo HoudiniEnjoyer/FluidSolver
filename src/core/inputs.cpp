@@ -1,5 +1,4 @@
 #include "core/inputs.h"
-#include "core/structs.h"
 #include <algorithm>
 #include <raylib.h>
 
@@ -55,4 +54,27 @@ void GridBrush(Grid& grid, Window& window) {
             }
         }
     }
+}
+
+VectorField2 VortexVelField(const Grid& grid, float speed_factor) {
+    Grid u = grid;
+    Grid v = grid;
+    Vector2i gridRes = {grid.getWidth() , grid.getHeight()};
+    Vector2i center = { gridRes.x/2 , gridRes.y/2 };
+    
+    for(int i = 0; i < gridRes.x; i++) {
+        for(int j = 0; j < gridRes.y; j++) {
+            Vector2i pos = { i , j };
+            Vector2i r = pos - center;
+            Vector2i iTarget = { -r.y , r.x }; // Rotating of 90 degrees
+            Vector2f target = static_cast <Vector2f> (iTarget);
+            // Speed Factor is in radians /s
+            target = target * speed_factor * ( r.length() * 0.05 ); //! Temporary
+            u.setCell(i, j, target.x);
+            v.setCell(i, j, target.y);
+            }
+        }
+        
+    VectorField2 velField = { u , v };
+    return velField;
 }

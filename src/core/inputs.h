@@ -2,9 +2,12 @@
 
 #include "core/Grid.h"
 #include "render/Window.h"
+#include "core/structs.h"
 
 void GridGradient(Grid& grid);
 
 void GridRandom(Grid& grid);
 
 void GridBrush(Grid& grid, Window& window);
+
+VectorField2 VortexVelField(const Grid& grid, float speed_factor);
