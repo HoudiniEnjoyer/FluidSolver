@@ -8,4 +8,4 @@ float Lerp(float a, float b, float weight);
 
 float BiLerp(const Grid& grid, Vector2f pos);
 
-std::array <Vector2i, 4> FacesOf(Vector2i cell);
+Vector2f SpeedAt(const Vector2f& pos, const VectorField2& vel);

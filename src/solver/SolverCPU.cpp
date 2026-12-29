@@ -61,8 +61,7 @@ Grid Advect(const Grid& grid, float timestep, const VectorField2& velField) {
         for(int j = 0; j < gridRes.y; j++) {
             Vector2i iPos = { i , j };
             Vector2f pos = static_cast <Vector2f> (iPos);
-            Vector2f vel = { Lerp(velField.u.getCell(i, j), velField.u.getCell(i+1, j), 0.5f), 
-                             Lerp(velField.v.getCell(i, j), velField.v.getCell(i, j+1), 0.5f) };
+            Vector2f vel = { SpeedAt(pos , velField) };
             Vector2f startpos = pos - vel * timestep;
             if((startpos.x >= 0 && startpos.x < gridRes.x) && (startpos.y >= 0 && startpos.y < gridRes.y)) {
                 newGrid.setCell(i, j, BiLerp(grid, startpos));
@@ -135,12 +134,52 @@ void UpdateVel(const Grid& pressure, VectorField2& vel) {
     }
 }
 
-void Projection(VectorField2& vel, const Grid& grid, int iterations) {
+void ProjectVel(VectorField2& vel, const Grid& grid, int iterations) {
     // The whole projection step
     Grid& u = vel.u;
     Grid& v = vel.v;
-    
+    for (int j = 0; j < u.getHeight(); j++) {
+        u.setCell(0, j, 0.0f);
+        u.setCell(u.getWidth()-1, j, 0.0f);
+    }
+    for (int i = 0; i < v.getHeight(); i++) {
+        v.setCell(i, 0, 0.0f);
+        v.setCell(i, v.getHeight()-1, 0.0f);
+    }
+
     Grid divergence = MeasureDivergence(vel, grid);
     Grid pressure = SolvePressure(divergence, iterations);
     UpdateVel(pressure, vel);
+}
+
+VectorField2 TransportVel(const VectorField2& vel, float timestep) {
+    Grid u = vel.u;
+    Grid v = vel.v;
+    Grid newU(u.getWidth(), u.getHeight());
+    Grid newV(v.getWidth(), v.getHeight());
+
+    for(int i = 1; i < u.getWidth()-1; i++) {
+        for(int j = 0; j < u.getHeight(); j++) {
+            Vector2f pos = { i - 0.5, j };
+            Vector2f speed = SpeedAt(pos, vel);
+            // Find the startpos of the fluid
+            Vector2f startPos = pos - speed * timestep;
+            float newVal = BiLerp(u, {startPos.x + 0.5 , startPos.y});
+            newU.setCell(i, j, newVal);    
+        }
+    }
+
+    for(int i = 0; i < v.getWidth(); i++) {
+        for(int j = 1; j < v.getHeight()-1; j++) {
+            Vector2f pos = { i , j - 0.5 };
+            Vector2f speed = SpeedAt(pos, vel);
+            // Find the startpos of the fluid
+            Vector2f startPos = pos - speed * timestep;
+            float newVal = BiLerp(v, {startPos.x , startPos.y + 0.5});
+            newV.setCell(i, j, newVal); 
+        }
+    }
+    VectorField2 newVel = { newU , newV };
+
+    return newVel;
 }

@@ -14,7 +14,7 @@ int main() {
     int winResX = 1920;
     int winResY = 1080;
     
-    int upres = 10;
+    int upres = 5;
     int gridResX = 16 * upres;
     int gridResY = 9 * upres;
 
@@ -27,7 +27,7 @@ int main() {
 
     Grid density(gridResX, gridResY);
 
-    // GridRandom(density);    
+    GridRandom(density);
     VectorField2 vel = VortexVelField(density, speed_factor);
 
     Renderer render(density);
@@ -40,7 +40,9 @@ int main() {
             GridBrush(density, preview);
         }
 
-        Projection(vel, density, 10);
+        VectorField2 newVel = TransportVel(vel, dt);
+        std::swap(vel, newVel);
+        ProjectVel(vel, density, 10);
 
         Grid temperature = TemperatureCompute(density, dt, diffusivity);
         std::swap(density, temperature);

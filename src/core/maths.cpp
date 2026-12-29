@@ -30,3 +30,11 @@ float BiLerp(const Grid& grid, Vector2f pos) {
 
     return result;
 }
+
+Vector2f SpeedAt(const Vector2f& pos, const VectorField2& vel) {
+    float x = BiLerp(vel.u, {pos.x + 0.5f , pos.y});
+    float y = BiLerp(vel.v, {pos.x , pos.y + 0.5f});
+    Vector2f speed = { x , y };
+
+    return speed;
+}
