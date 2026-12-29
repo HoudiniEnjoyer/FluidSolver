@@ -53,6 +53,8 @@ Vector2f operator-(Vector2f v1, Vector2f v2);
 
 Vector2f operator*(Vector2f v, float n);
 
+Vector2f operator/(Vector2f v, float n);
+
 // bool operator==(const Cell& object1, const Cell& object2) {
 //     return (object1.x == object2.x) && (object1.y == object2.y); 
 // }

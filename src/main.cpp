@@ -20,14 +20,15 @@ int main() {
 
     int fps = 24;
     float dt = 1.0f/fps;
-    float diffusivity = 1.0f;
-    float speed_factor = 0.1f;
+    float diffusivity = 0.1f;
+    float speed_factor = 0.01f;
 
     Window preview(winResX, winResY, "Preview", fps);
 
     Grid density(gridResX, gridResY);
 
-    GridRandom(density);
+    // GridRandom(density);
+
     VectorField2 vel = VortexVelField(density, speed_factor);
 
     Renderer render(density);
@@ -40,12 +41,21 @@ int main() {
             GridBrush(density, preview);
         }
 
+        // * Velocity
         VectorField2 newVel = TransportVel(vel, dt);
         std::swap(vel, newVel);
-        ProjectVel(vel, density, 10);
 
+        if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+            MouseForce(vel, preview, density, dt, 1, 2);
+        }
+
+        ProjectVel(vel, density, 20, false);
+
+        // * Diffusion
         Grid temperature = TemperatureCompute(density, dt, diffusivity);
         std::swap(density, temperature);
+
+        // * Advection
         Grid advection = Advect(density, dt, vel);
         std::swap(density, advection);
     };

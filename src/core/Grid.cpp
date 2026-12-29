@@ -1,5 +1,6 @@
 #include <vector>
 #include <cassert>
+#include <cmath>
 #include "core/Grid.h"
 
 // Default constructor
@@ -43,4 +44,13 @@ void Grid::setCell(int col, int row, float newValue) {
     
     int index = col + row * this->nx;
     this->values[index] = newValue;
+}
+
+const float Grid::getMaxAbs() const {
+    float best = 0.0f;
+    for (float x : values) {
+        best = std::max(best, std::abs(x));
+    }
+
+    return best;
 }

@@ -31,3 +31,8 @@ Vector2f operator*(Vector2f v, float n) {
     Vector2f vresult = { v.x * n , v.y * n };
     return vresult;
 }
+
+Vector2f operator/(Vector2f v, float n) {
+    Vector2f vresult = { v.x / n , v.y / n };
+    return vresult;
+}

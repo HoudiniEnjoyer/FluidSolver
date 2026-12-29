@@ -89,8 +89,9 @@ Grid MeasureDivergence(const VectorField2& vel, const Grid& grid) {
     return divergence;
 }
 
-Grid SolvePressure(const Grid& divergence, int iterations) {
+Grid GaussSeidelPressure(const Grid& divergence, int iterations) {
     // Returns a pressure grid such as { Laplacian(pressure) = divergence } for each cell
+    // Gauss-Seidel method : updates the values as the sweep is done
     Grid pressure(divergence.getWidth() , divergence.getHeight());
     Vector2i gridRes = {pressure.getWidth() , pressure.getHeight()};
 
@@ -104,6 +105,29 @@ Grid SolvePressure(const Grid& divergence, int iterations) {
                 pressure.setCell( i , j , correction);
             }
         }
+    }
+
+    return pressure;
+}
+
+Grid JacobiPressure(const Grid& divergence, int iterations) {
+    // Returns a pressure grid such as { Laplacian(pressure) = divergence } for each cell
+    // Gauss-Seidel method : updates the values as the sweep is done
+    Grid pressure(divergence.getWidth() , divergence.getHeight());
+    Vector2i gridRes = {pressure.getWidth() , pressure.getHeight()};
+    Grid buffer(gridRes.x, gridRes.y);
+
+    for(int iter = 0; iter < iterations; iter++) {
+        for(int i = 0; i < gridRes.x; i++) {
+            for(int j = 0; j < gridRes.y; j++) {
+                // 1. Find the gap between Laplacian(p) and div
+                float gap = Laplacian({ i , j }, pressure) - divergence.getCell( i , j );
+                // 2. Divide the gap by the num of neighbours Laplacian is watching (here 4)
+                float correction = pressure.getCell( i , j ) + gap / 4;
+                buffer.setCell( i , j , correction);
+            }
+        }
+        std::swap(pressure, buffer);
     }
 
     return pressure;
@@ -134,22 +158,36 @@ void UpdateVel(const Grid& pressure, VectorField2& vel) {
     }
 }
 
-void ProjectVel(VectorField2& vel, const Grid& grid, int iterations) {
+void ProjectVel(VectorField2& vel, const Grid& grid, int iterations, bool gaussSeidel) {
     // The whole projection step
     Grid& u = vel.u;
     Grid& v = vel.v;
+    Grid pressure;
+
     for (int j = 0; j < u.getHeight(); j++) {
         u.setCell(0, j, 0.0f);
         u.setCell(u.getWidth()-1, j, 0.0f);
     }
-    for (int i = 0; i < v.getHeight(); i++) {
+    for (int i = 0; i < v.getWidth(); i++) {   
         v.setCell(i, 0, 0.0f);
         v.setCell(i, v.getHeight()-1, 0.0f);
     }
 
     Grid divergence = MeasureDivergence(vel, grid);
-    Grid pressure = SolvePressure(divergence, iterations);
+    // float maxdiv = divergence.getMaxAbs();
+
+    if (gaussSeidel) {
+        pressure = GaussSeidelPressure(divergence, iterations);
+    }
+    else {
+        pressure = JacobiPressure(divergence, iterations);
+    }
+
     UpdateVel(pressure, vel);
+    // Grid measure = MeasureDivergence(vel, pressure);
+    // float solveddiv = measure.getMaxAbs();
+    // std::cout << "Div: " << maxdiv << '\n';
+    // std::cout << "Solved: " << solveddiv << '\n'; 
 }
 
 VectorField2 TransportVel(const VectorField2& vel, float timestep) {

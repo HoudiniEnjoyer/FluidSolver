@@ -23,7 +23,17 @@ void GridRandom(Grid& grid) {
 
     for(float i = 0; i < width; i++) {
         for(int j = 0; j < height; j++) {
-            float value = static_cast<float>(GetRandomValue(0, 1)) / 1.0f;
+            float v;
+            float proportion = static_cast<float>(GetRandomValue(0, 100));
+
+            if (proportion <= 10) {
+                v = 1.0f;
+            }
+            else {
+                v = 0.0f;
+            }
+
+            float value = v / 1.0f;
             grid.setCell(i, j, value);
         }
     }
@@ -80,11 +90,46 @@ VectorField2 VortexVelField(const Grid& grid, float speed_factor) {
             Vector2i iTarget = { -r.y , r.x }; // Rotating of 90 degrees
             Vector2f target = static_cast <Vector2f> (iTarget);
             // Speed Factor is in radians /s
-            target = target * speed_factor * ( r.length() * 0.05 ); //! Temporary
+            target = target * speed_factor * ( r.length() * 0.05 ); //! Arbitrary value
             v.setCell(i, j, target.y);
             }
         }
     
     VectorField2 velField = { u , v };
     return velField;
+}
+
+void MouseForce(VectorField2& vel, const Window& window, const Grid& grid, float timestep, float force, int radius) {
+    Vector2 mPos = GetMousePosition();
+    Vector2 mDelta = GetMouseDelta();
+    Vector2i gridRes = { grid.getWidth() , grid.getHeight() };
+    Vector2i winRes = { window.getWidth() , window.getHeight() };
+
+    Vector2i gmPos = { mPos.x * gridRes.x / winRes.x ,
+                       mPos.y * gridRes.y / winRes.y} ;
+
+    Vector2f gmDelta = { mDelta.x * gridRes.x / winRes.x ,
+                       mDelta.y * gridRes.y / winRes.y} ;
+    // Compute speed in cells/s
+    Vector2f speed = gmDelta / timestep * force;
+
+    for(int dy = -radius; dy <= radius; dy++) {
+        for(int dx = -radius; dx <= radius; dx++) {
+            //Rounding the brush with Pythagore
+            if((dx*dx) + (dy*dy) <= (radius*radius)) {
+                Vector2i bR = { gmPos.x + dx , gmPos.y + dy };
+                
+                if ((bR.x >= 0 && bR.x < vel.u.getWidth()-1) && (bR.y >= 0 && bR.y < vel.u.getHeight()-1)) {
+                    float uVal = vel.u.getCell(bR.x, bR.y);
+                    uVal += speed.x;
+                    vel.u.setCell(bR.x, bR.y, uVal);
+                }
+                if ((bR.x >= 0 && bR.x < vel.v.getWidth()-1) && (bR.y >= 0 && bR.y < vel.v.getHeight()-1)) {
+                    float vVal = vel.v.getCell(bR.x, bR.y);
+                    vVal += speed.y;
+                    vel.v.setCell(bR.x, bR.y, vVal);
+                }
+            }
+        }
+    }
 }
