@@ -37,8 +37,12 @@ int main() {
 
         render.RenderFrame(density, preview);
 
-        if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+        if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
             GridBrush(density, preview);
+        }
+
+        if (IsKeyPressed(KEY_BACKSPACE)) {
+            density.empty();
         }
 
         // * Velocity
@@ -46,7 +50,7 @@ int main() {
         std::swap(vel, newVel);
 
         if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
-            MouseForce(vel, preview, density, dt, 1, 2);
+            MouseForce(vel, preview, density, dt, 0.1, 5);
         }
 
         ProjectVel(vel, density, 20, false);

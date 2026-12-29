@@ -100,6 +100,7 @@ VectorField2 VortexVelField(const Grid& grid, float speed_factor) {
 }
 
 void MouseForce(VectorField2& vel, const Window& window, const Grid& grid, float timestep, float force, int radius) {
+    // Produces force based on mouse clic & Mouse drag
     Vector2 mPos = GetMousePosition();
     Vector2 mDelta = GetMouseDelta();
     Vector2i gridRes = { grid.getWidth() , grid.getHeight() };
@@ -110,7 +111,7 @@ void MouseForce(VectorField2& vel, const Window& window, const Grid& grid, float
 
     Vector2f gmDelta = { mDelta.x * gridRes.x / winRes.x ,
                        mDelta.y * gridRes.y / winRes.y} ;
-    // Compute speed in cells/s
+    // Computes speed in cells/s
     Vector2f speed = gmDelta / timestep * force;
 
     for(int dy = -radius; dy <= radius; dy++) {
@@ -118,7 +119,7 @@ void MouseForce(VectorField2& vel, const Window& window, const Grid& grid, float
             //Rounding the brush with Pythagore
             if((dx*dx) + (dy*dy) <= (radius*radius)) {
                 Vector2i bR = { gmPos.x + dx , gmPos.y + dy };
-                
+
                 if ((bR.x >= 0 && bR.x < vel.u.getWidth()-1) && (bR.y >= 0 && bR.y < vel.u.getHeight()-1)) {
                     float uVal = vel.u.getCell(bR.x, bR.y);
                     uVal += speed.x;

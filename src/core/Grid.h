@@ -25,4 +25,6 @@ class Grid {
     void setCell(int col, int row, float newValue);
 
     const float getMaxAbs() const;
+
+    void empty();
 };

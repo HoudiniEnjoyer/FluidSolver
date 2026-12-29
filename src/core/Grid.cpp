@@ -54,3 +54,11 @@ const float Grid::getMaxAbs() const {
 
     return best;
 }
+
+void Grid::empty() {
+    for(int i = 0; i < nx; i++) {
+        for(int j = 0; j < ny; j++) {
+            setCell(i, j, 0.0f);
+        }
+    }
+}
