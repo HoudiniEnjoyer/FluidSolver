@@ -30,3 +30,18 @@ float BiLerp(const Grid& grid, Vector2f pos) {
 
     return result;
 }
+
+std::array <Vector2i, 4> FacesOf(Vector2i cell) {
+    std::array <Vector2i, 4> faces;
+
+    Vector2i left = {cell.x - 1 , cell.y};
+    faces.at(0) = left;
+    Vector2i right = {cell.x + 1 , cell.y};
+    faces.at(1) = right; 
+    Vector2i up = {cell.x , cell.y - 1};
+    faces.at(2) = up;
+    Vector2i down = {cell.x , cell.y + 1};
+    faces.at(3) = down;
+
+    return faces;
+}

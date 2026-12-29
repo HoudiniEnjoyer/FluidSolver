@@ -15,8 +15,8 @@ int main() {
     int winResY = 1080;
     
     int upres = 1;
-    int gridResX = 256 * upres;
-    int gridResY = 144 * upres;
+    int gridResX = 4 * upres;
+    int gridResY = 3 * upres;
 
     int fps = 24;
     float dt = 1.0f/fps;
@@ -39,7 +39,8 @@ int main() {
         if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
             GridBrush(density, preview);
         }
-
+        Grid divergence = MeasureDivergence(vel, density);
+        
         Grid temperature = TemperatureCompute(density, dt, diffusivity);
         std::swap(density, temperature);
         Grid advection = Advect(density, dt, vel);
