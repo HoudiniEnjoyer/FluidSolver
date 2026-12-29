@@ -84,14 +84,63 @@ Grid MeasureDivergence(const VectorField2& vel, const Grid& grid) {
             // Measure of the divergence of UV grid at i j
             float div = u.getCell(i+1, j) - u.getCell(i, j) + v.getCell(i, j+1) - v.getCell(i, j);
             divergence.setCell(i, j, div);
-            // std::cout << div << '\n';
         }
     }
 
     return divergence;
 }
 
-void PressureSolve() {
-    // We want to find p such as Laplacian(p) = divergence for each i, j
+Grid SolvePressure(const Grid& divergence, int iterations) {
+    // Returns a pressure grid such as { Laplacian(pressure) = divergence } for each cell
+    Grid pressure(divergence.getWidth() , divergence.getHeight());
+    Vector2i gridRes = {pressure.getWidth() , pressure.getHeight()};
 
+    for(int iter = 0; iter < iterations; iter++) {
+        for(int i = 0; i < gridRes.x; i++) {
+            for(int j = 0; j < gridRes.y; j++) {
+                // 1. Find the gap between Laplacian(p) and div
+                float gap = Laplacian({ i , j }, pressure) - divergence.getCell( i , j );
+                // 2. Divide the gap by the num of neighbours Laplacian is watching (here 4)
+                float correction = pressure.getCell( i , j ) + gap / 4;
+                pressure.setCell( i , j , correction);
+            }
+        }
+    }
+
+    return pressure;
+}
+
+void UpdateVel(const Grid& pressure, VectorField2& vel) {
+    // Takes in the computed pressure grid & Updates the input velocity vector field
+    Grid& u = vel.u;
+    Grid& v = vel.v;
+    Vector2i gridRes = {pressure.getWidth() , pressure.getHeight()};
+
+    for(int i = 1; i < u.getWidth()-1; i++) {
+        for(int j = 0; j < u.getHeight(); j++) {
+            // u(i , j) is the face to the left of p(i , j) 
+            float gradient = pressure.getCell(i , j) - pressure.getCell(i - 1 , j);
+            float newvel = u.getCell(i, j) - gradient;
+            u.setCell(i, j, newvel);
+        }
+    }
+
+    for(int i = 0; i < v.getWidth(); i++) {
+        for(int j = 1; j < v.getHeight()-1; j++) {
+            // v(i , j) is the face to the left of p(i , j) 
+            float gradient = pressure.getCell(i , j) - pressure.getCell(i , j - 1);
+            float newvel = v.getCell(i, j) - gradient;
+            v.setCell(i, j, newvel);
+        }
+    }
+}
+
+void Projection(VectorField2& vel, const Grid& grid, int iterations) {
+    // The whole projection step
+    Grid& u = vel.u;
+    Grid& v = vel.v;
+    
+    Grid divergence = MeasureDivergence(vel, grid);
+    Grid pressure = SolvePressure(divergence, iterations);
+    UpdateVel(pressure, vel);
 }
