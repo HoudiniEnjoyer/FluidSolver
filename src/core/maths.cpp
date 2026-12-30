@@ -38,3 +38,19 @@ Vector2f SpeedAt(const Vector2f& pos, const VectorField2& vel) {
 
     return speed;
 }
+
+std::vector<Vector2i> CircleMask(const Vector2i& cell, int radius) {
+    std::vector<Vector2i> mask;
+
+    for (int i = -radius; i <= radius; i++) {
+        for (int j = -radius; j <= radius; j++) {
+            //Rounding the circle with Pythagore
+            if ((j * j) + (i * i) <= (radius * radius)) {
+                Vector2i pos = { cell.x + i , cell.y + j };
+                mask.push_back(pos);
+            }
+        }
+    }
+
+    return mask;
+}

@@ -203,7 +203,7 @@ VectorField2 TransportVel(const VectorField2& vel, float timestep) {
             // Find the startpos of the fluid
             Vector2f startPos = pos - speed * timestep;
             float newVal = BiLerp(u, {startPos.x + 0.5 , startPos.y});
-            newU.setCell(i, j, newVal);    
+            newU.setCell(i, j, newVal);   
         }
     }
 
@@ -220,4 +220,8 @@ VectorField2 TransportVel(const VectorField2& vel, float timestep) {
     VectorField2 newVel = { newU , newV };
 
     return newVel;
+}
+
+void Collider() {
+
 }
