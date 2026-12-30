@@ -13,6 +13,8 @@ class Renderer {
 
         std::vector<Color> ConvertGridRGB(const Grid& grid) const;
 
+        std::vector<Color> ConvertGridRGB(const Grid& grid, const std::vector<Vector2i>& collider) const;
+
     public:
         Renderer(const Grid& grid);
 
@@ -21,6 +23,8 @@ class Renderer {
         ~Renderer();
 
         void RenderFrame(const Grid& grid, const Window& window);
+        
+        void RenderFrame(const Grid& grid, const Window& window, const std::vector<Vector2i>& collider);
 
         Renderer& operator=(const Renderer &object) = delete;
 };

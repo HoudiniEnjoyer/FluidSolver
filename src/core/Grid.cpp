@@ -38,14 +38,6 @@ float Grid::getCell(int col, int row) const {
     return returnValue;
 }
 
-void Grid::setCell(int col, int row, float newValue) {
-
-    assert ((col < this->nx && col >= 0) && (row < this->ny && row >= 0));
-    
-    int index = col + row * this->nx;
-    this->values[index] = newValue;
-}
-
 const float Grid::getMaxAbs() const {
     float best = 0.0f;
     for (float x : values) {
@@ -54,6 +46,15 @@ const float Grid::getMaxAbs() const {
 
     return best;
 }
+
+void Grid::setCell(int col, int row, float newValue) {
+
+    assert ((col < this->nx && col >= 0) && (row < this->ny && row >= 0));
+    
+    int index = col + row * this->nx;
+    this->values[index] = newValue;
+}
+
 
 void Grid::empty() {
     for(int i = 0; i < nx; i++) {

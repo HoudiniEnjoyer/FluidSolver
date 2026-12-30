@@ -134,3 +134,14 @@ void MouseForce(VectorField2& vel, const Window& window, const Grid& grid, float
         }
     }
 }
+
+Grid MaskToCollider(std::vector<Vector2i> mask, const Grid& grid) {
+    Vector2i gridRes = {grid.getWidth() , grid.getHeight()};
+    Grid collider(gridRes.x, gridRes.y);
+
+    for (Vector2i cell : mask) {
+        collider.setCell(cell.x, cell.y, 1.0f);
+    }
+
+    return collider;
+}

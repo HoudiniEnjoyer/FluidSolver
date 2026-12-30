@@ -24,6 +24,31 @@ std::vector<Color> Renderer::ConvertGridRGB(const Grid& grid) const {
     return colors;
 }
 
+std::vector<Color> Renderer::ConvertGridRGB(const Grid& grid, const std::vector<Vector2i>& collider) const {
+
+    int nColumns = grid.getWidth();
+    int nRows = grid.getHeight();
+    std::array<Color, 4> colorsArray = {BLACK, ORANGE, YELLOW, WHITE};
+    std::vector<Color> colors;
+    Color color;
+
+    for(int row = 0; row < nRows; row++) {
+        for(int col = 0; col < nColumns; col++) {
+            // Convert a float 0-1 value into a 0-255 r g b a value | float -> Color
+            float gridValue = std::clamp(grid.getCell(col, row), 0.0f, 1.0f);
+            color = ColorMap(gridValue, colorsArray);
+            colors.push_back(color);
+            
+        }
+    }
+
+    for (Vector2i cell : collider) {
+        int index = cell.x + cell.y * grid.getWidth();
+        colors[index] = BLUE;
+    }
+    return colors;
+}
+
 // * Public
 
 // Constructors
@@ -59,6 +84,21 @@ void Renderer::RenderFrame(const Grid& grid, const Window &window) {
     int gridY = grid.getHeight();
 
     std::vector<Color> texData = ConvertGridRGB(grid);
+    UpdateTexture(tex, texData.data());
+    BeginDrawing();
+    DrawTexturePro(tex, {0, 0, gridX, gridY}, {0, 0, windowX, windowY}, {0,0}, 0, WHITE);
+    DrawFPS(10, 10);
+    EndDrawing();
+}
+
+void Renderer::RenderFrame(const Grid& grid, const Window &window, const std::vector<Vector2i>& collider) {
+
+    int windowX = window.getWidth();
+    int windowY = window.getHeight();
+    int gridX = grid.getWidth();
+    int gridY = grid.getHeight();
+
+    std::vector<Color> texData = ConvertGridRGB(grid, collider);
     UpdateTexture(tex, texData.data());
     BeginDrawing();
     DrawTexturePro(tex, {0, 0, gridX, gridY}, {0, 0, windowX, windowY}, {0,0}, 0, WHITE);

@@ -22,9 +22,9 @@ class Grid {
 
     float getCell(int col, int row) const;
     
-    void setCell(int col, int row, float newValue);
-
     const float getMaxAbs() const;
+
+    void setCell(int col, int row, float newValue);
 
     void empty();
 };

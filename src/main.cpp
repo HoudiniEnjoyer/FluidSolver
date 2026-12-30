@@ -31,11 +31,17 @@ int main() {
 
     VectorField2 vel = VortexVelField(density, speed_factor);
 
+    std::vector<Vector2i> mask = CircleMask({36 , 28} , 5);
+
+    Grid collider = MaskToCollider(mask, density);
+    // Grid collider(gridResX, gridResY);
+
     Renderer render(density);
 
     while(!preview.shouldClose()) {
 
-        render.RenderFrame(density, preview);
+        render.RenderFrame(density, preview, mask);
+        // render.RenderFrame(density, preview);
 
         if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
             GridBrush(density, preview);
@@ -52,15 +58,16 @@ int main() {
         if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
             MouseForce(vel, preview, density, dt, 0.1, 5);
         }
+        CollSpeed(collider, vel);
 
-        ProjectVel(vel, density, 20, false);
+        ProjectVel(vel, density, 20, false, collider);
 
         // * Diffusion
-        Grid temperature = TemperatureCompute(density, dt, diffusivity);
+        Grid temperature = TemperatureCompute(density, dt, diffusivity, collider);
         std::swap(density, temperature);
 
         // * Advection
-        Grid advection = Advect(density, dt, vel);
+        Grid advection = Advect(density, dt, vel, collider);
         std::swap(density, advection);
     };
 

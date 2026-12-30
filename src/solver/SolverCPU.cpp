@@ -5,7 +5,7 @@
 #include "core/structs.h"
 #include "core/maths.h"
 
-float Laplacian(const Vector2i& cell, const Grid& grid) {
+float Laplacian(const Vector2i& cell, const Grid& grid, const Grid& collider) {
     // Returns the Laplacian of the value of the current Cell of a Grid
     float result = 0.0f;
     int r = 1;
@@ -17,10 +17,12 @@ float Laplacian(const Vector2i& cell, const Grid& grid) {
     for(int i = -r; i <= r; i++) {
         for(int j = -r; j <= r; j++) {
             if(std::abs(i+j) == r) {
-                float neighbourValue = grid.getCell(
-                                        std::clamp(cell.x + i, 0, gridRes.x - 1), 
-                                        std::clamp(cell.y + j, 0, gridRes.y - 1)
-                                    );
+                Vector2i pos = {std::clamp(cell.x + i, 0, gridRes.x - 1), 
+                                std::clamp(cell.y + j, 0, gridRes.y - 1)};
+                float neighbourValue = grid.getCell(pos.x , pos.y);
+                if (collider.getCell(pos.x , pos.y) == 1.0f) {
+                    neighbourValue = center;
+                }
                 result += neighbourValue;
             }
         }
@@ -31,7 +33,7 @@ float Laplacian(const Vector2i& cell, const Grid& grid) {
     return result;
 }
 
-Grid TemperatureCompute(const Grid& grid, float timestep, float diffusivity) {
+Grid TemperatureCompute(const Grid& grid, float timestep, float diffusivity, const Grid& collider) {
     // Computes the Temperature diffusion of 1 timestep of a grid
     // Returns a Grid with the new Temperature values
     const Grid& current = grid;
@@ -40,8 +42,12 @@ Grid TemperatureCompute(const Grid& grid, float timestep, float diffusivity) {
 
     for(int i = 0; i < gridRes.x; i++) {
         for(int j = 0; j < gridRes.y; j++) {
+            if (collider.getCell( i , j ) == 1.0f) {
+                next.setCell( i , j ,0.0f);
+                continue;
+            }
             Vector2i currCell = {i, j}; 
-            float diffusion = Laplacian(currCell, current);
+            float diffusion = Laplacian(currCell, current, collider);
             float temp = current.getCell(i, j);
             // Diffusion equation
             float nextTemp = temp + timestep * diffusivity * diffusion;
@@ -52,7 +58,7 @@ Grid TemperatureCompute(const Grid& grid, float timestep, float diffusivity) {
     return next;
 }
 
-Grid Advect(const Grid& grid, float timestep, const VectorField2& velField) {
+Grid Advect(const Grid& grid, float timestep, const VectorField2& velField, const Grid& collider) {
     // Displace the volume field into a new pos
     Vector2i gridRes = { grid.getWidth() , grid.getHeight() };
     Grid newGrid(gridRes.x, gridRes.y);
@@ -63,6 +69,9 @@ Grid Advect(const Grid& grid, float timestep, const VectorField2& velField) {
             Vector2f pos = static_cast <Vector2f> (iPos);
             Vector2f vel = { SpeedAt(pos , velField) };
             Vector2f startpos = pos - vel * timestep;
+            if (collider.getCell( i , j ) == 1.0f) {
+                continue;
+            }
             if((startpos.x >= 0 && startpos.x < gridRes.x) && (startpos.y >= 0 && startpos.y < gridRes.y)) {
                 newGrid.setCell(i, j, BiLerp(grid, startpos));
             }
@@ -89,7 +98,7 @@ Grid MeasureDivergence(const VectorField2& vel, const Grid& grid) {
     return divergence;
 }
 
-Grid GaussSeidelPressure(const Grid& divergence, int iterations) {
+Grid GaussSeidelPressure(const Grid& divergence, int iterations, const Grid& collider) {
     // Returns a pressure grid such as { Laplacian(pressure) = divergence } for each cell
     // Gauss-Seidel method : updates the values as the sweep is done
     Grid pressure(divergence.getWidth() , divergence.getHeight());
@@ -99,7 +108,7 @@ Grid GaussSeidelPressure(const Grid& divergence, int iterations) {
         for(int i = 0; i < gridRes.x; i++) {
             for(int j = 0; j < gridRes.y; j++) {
                 // 1. Find the gap between Laplacian(p) and div
-                float gap = Laplacian({ i , j }, pressure) - divergence.getCell( i , j );
+                float gap = Laplacian({ i , j }, pressure, collider) - divergence.getCell( i , j );
                 // 2. Divide the gap by the num of neighbours Laplacian is watching (here 4)
                 float correction = pressure.getCell( i , j ) + gap / 4;
                 pressure.setCell( i , j , correction);
@@ -110,7 +119,7 @@ Grid GaussSeidelPressure(const Grid& divergence, int iterations) {
     return pressure;
 }
 
-Grid JacobiPressure(const Grid& divergence, int iterations) {
+Grid JacobiPressure(const Grid& divergence, int iterations, const Grid& collider) {
     // Returns a pressure grid such as { Laplacian(pressure) = divergence } for each cell
     // Gauss-Seidel method : updates the values as the sweep is done
     Grid pressure(divergence.getWidth() , divergence.getHeight());
@@ -121,7 +130,7 @@ Grid JacobiPressure(const Grid& divergence, int iterations) {
         for(int i = 0; i < gridRes.x; i++) {
             for(int j = 0; j < gridRes.y; j++) {
                 // 1. Find the gap between Laplacian(p) and div
-                float gap = Laplacian({ i , j }, pressure) - divergence.getCell( i , j );
+                float gap = Laplacian({ i , j }, pressure, collider) - divergence.getCell( i , j );
                 // 2. Divide the gap by the num of neighbours Laplacian is watching (here 4)
                 float correction = pressure.getCell( i , j ) + gap / 4;
                 buffer.setCell( i , j , correction);
@@ -133,7 +142,7 @@ Grid JacobiPressure(const Grid& divergence, int iterations) {
     return pressure;
 }
 
-void UpdateVel(const Grid& pressure, VectorField2& vel) {
+void UpdateVel(const Grid& pressure, VectorField2& vel, const Grid& collider) {
     // Takes in the computed pressure grid & Updates the input velocity vector field
     Grid& u = vel.u;
     Grid& v = vel.v;
@@ -141,24 +150,28 @@ void UpdateVel(const Grid& pressure, VectorField2& vel) {
 
     for(int i = 1; i < u.getWidth()-1; i++) {
         for(int j = 0; j < u.getHeight(); j++) {
-            // u(i , j) is the face to the left of p(i , j) 
-            float gradient = pressure.getCell(i , j) - pressure.getCell(i - 1 , j);
-            float newvel = u.getCell(i, j) - gradient;
-            u.setCell(i, j, newvel);
+            if (collider.getCell(i , j) == 0.0f && collider.getCell(i - 1, j) == 0.0f) {
+                // u(i , j) is the face to the left of p(i , j) 
+                float gradient = pressure.getCell(i , j) - pressure.getCell(i - 1 , j);
+                float newvel = u.getCell(i, j) - gradient;
+                u.setCell(i, j, newvel);
+            }
         }
     }
 
     for(int i = 0; i < v.getWidth(); i++) {
         for(int j = 1; j < v.getHeight()-1; j++) {
-            // v(i , j) is the face to the left of p(i , j) 
-            float gradient = pressure.getCell(i , j) - pressure.getCell(i , j - 1);
-            float newvel = v.getCell(i, j) - gradient;
-            v.setCell(i, j, newvel);
+            if (collider.getCell(i , j) == 0.0f && collider.getCell(i , j - 1) == 0.0f) {
+                // v(i , j) is the face to the left of p(i , j) 
+                float gradient = pressure.getCell(i , j) - pressure.getCell(i , j - 1);
+                float newvel = v.getCell(i, j) - gradient;
+                v.setCell(i, j, newvel);
+            }
         }
     }
 }
 
-void ProjectVel(VectorField2& vel, const Grid& grid, int iterations, bool gaussSeidel) {
+void ProjectVel(VectorField2& vel, const Grid& grid, int iterations, bool gaussSeidel, const Grid& collider) {
     // The whole projection step
     Grid& u = vel.u;
     Grid& v = vel.v;
@@ -177,13 +190,13 @@ void ProjectVel(VectorField2& vel, const Grid& grid, int iterations, bool gaussS
     // float maxdiv = divergence.getMaxAbs();
 
     if (gaussSeidel) {
-        pressure = GaussSeidelPressure(divergence, iterations);
+        pressure = GaussSeidelPressure(divergence, iterations, collider);
     }
     else {
-        pressure = JacobiPressure(divergence, iterations);
+        pressure = JacobiPressure(divergence, iterations, collider);
     }
 
-    UpdateVel(pressure, vel);
+    UpdateVel(pressure, vel, collider);
     // Grid measure = MeasureDivergence(vel, pressure);
     // float solveddiv = measure.getMaxAbs();
     // std::cout << "Div: " << maxdiv << '\n';
@@ -222,6 +235,25 @@ VectorField2 TransportVel(const VectorField2& vel, float timestep) {
     return newVel;
 }
 
-void Collider() {
+void CollSpeed(Grid collider, VectorField2& vel) {
+    Grid& u = vel.u;
+    Grid& v = vel.v;
 
+    for(int i = 1; i < u.getWidth()-1; i++) {
+        for(int j = 0; j < u.getHeight(); j++) {
+            if (collider.getCell(i , j) == 1 || collider.getCell(i - 1, j) == 1) {
+                u.setCell(i , j, 0.0f);
+                // u.setCell(i + 1, j, 0.0f);
+            }
+        }
+    }
+
+    for(int i = 0; i < v.getWidth(); i++) {
+        for(int j = 1; j < v.getHeight()-1; j++) {
+            if (collider.getCell(i , j) == 1 || collider.getCell(i , j - 1)) {
+                v.setCell(i , j, 0.0f);
+                // v.setCell(i , j + 1, 0.0f);
+            }
+        }
+    }
 }
