@@ -8,11 +8,21 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(raylib REQUIRED)
 
+find_package(OpenCL REQUIRED)
+
 add_executable(RunFluidSolver)
+
+add_executable(TestOpenCL)
 
 target_link_libraries(RunFluidSolver
     PRIVATE
     raylib
+    # OpenCL::OpenCL
+)
+
+target_link_libraries(TestOpenCL
+    PRIVATE
+    OpenCL::OpenCL
 )
 
 target_include_directories(RunFluidSolver
@@ -30,4 +40,15 @@ target_sources(RunFluidSolver
     src/render/Window.cpp
     src/render/Renderer.cpp
     src/core/structs.cpp
+)
+
+target_sources(TestOpenCL
+    PRIVATE
+    opencl_tests/CLhelper.cpp
+    opencl_tests/array.cpp
+)
+
+target_compile_definitions(TestOpenCL 
+    PRIVATE 
+    KERNEL_DIR="${CMAKE_SOURCE_DIR}/opencl_tests/"
 )

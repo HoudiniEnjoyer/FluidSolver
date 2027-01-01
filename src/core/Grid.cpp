@@ -55,7 +55,6 @@ void Grid::setCell(int col, int row, float newValue) {
     this->values[index] = newValue;
 }
 
-
 void Grid::empty() {
     for(int i = 0; i < nx; i++) {
         for(int j = 0; j < ny; j++) {

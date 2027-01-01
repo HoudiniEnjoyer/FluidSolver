@@ -14,7 +14,7 @@ int main() {
     int winResX = 1920;
     int winResY = 1080;
     
-    int upres = 5;
+    int upres = 10;
     int gridResX = 16 * upres;
     int gridResY = 9 * upres;
 

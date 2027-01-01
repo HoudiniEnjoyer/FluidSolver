@@ -29,6 +29,16 @@ Une réponse qui fait le travail à sa place est un échec, même si le code est
 - Répondre en français, mais toujours nommer les termes de code en anglais, sans les traduire :
   « copy constructor » (pas « constructeur de copie »), « destructor », « overload », « buffer », « kernel », « header »...
 
+## OpenCL : guider davantage
+
+OpenCL est nouveau pour l'utilisateur : le guider un peu plus que sur le reste, tout en restant pédagogue.
+
+- Découper la tâche en petites étapes ordonnées, chacune avec un moyen de la vérifier.
+- Nommer les classes, fonctions et constantes à utiliser, et expliquer le rôle de chacune et leur enchaînement.
+- Donner des indices précis plus tôt, sans attendre que l'utilisateur soit bloqué.
+- Signaler quand un tuto ou un exemple utilise une API dépréciée, et indiquer l'équivalent actuel.
+- La règle 2 reste valable : le bloc de code complet seulement sur demande explicite.
+
 ## Niveau de l'utilisateur
 
 - Vient de Python. Notions de C++ déjà pratiquées : `../CppLearning` ; liste et suite prévue : `../CppLearning/0Learning.md`.
