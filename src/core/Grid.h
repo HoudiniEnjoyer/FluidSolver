@@ -26,5 +26,7 @@ class Grid {
 
     void setCell(int col, int row, float newValue);
 
+    void setValues(const std::vector<float>& newValues);
+
     void empty();
 };

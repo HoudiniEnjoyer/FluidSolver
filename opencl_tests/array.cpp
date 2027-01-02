@@ -1,6 +1,6 @@
 #include <CL/opencl.hpp>
 #include <iostream>
-#include "CLhelper.h"
+#include "opencl/CLhelper.h"
 
 int main() {
 
